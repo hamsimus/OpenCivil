@@ -31,6 +31,23 @@ python -m unittest discover -s tests -v
 | asphalt | length (m), width (m), thickness (mm), compacted density (t/m³) | 840 t |
 | haulage | mass (t), distance (km), rate (currency units/t·km) | 3750 currency units |
 
+## Desktop preview (optional)
+
+The English-language desktop interface uses the same calculation core as the CLI. Install Python 3.12 and run:
+
+```sh
+python -m pip install -r requirements-desktop.txt
+python desktop.py
+```
+
+The application includes four calculators, editable input values, displayed formulas and limitations, decimal-comma support, and input error handling. It is a source-based preview, not a packaged installer. The sample values are illustrative only.
+
+Desktop smoke tests (requires PySide6):
+
+```sh
+python -m unittest discover -s tests -p desktop_smoke.py -v
+```
+
 ## Calculation assumptions
 
 - Rebar: circular nominal cross-sectional area × total length × steel density (default 7850 kg/m³). Laps, waste, bends and manufacturing tolerances are not included unless reflected in the supplied length.
@@ -42,7 +59,7 @@ These are quantity estimates, not structural design or contract-certified paymen
 
 ## Roadmap
 
-Earthworks, a graphical desktop interface, spreadsheet exports and multilingual documentation are planned; they are not implemented in this preview.
+Earthworks, spreadsheet exports, multilingual interface and documentation, and packaged desktop releases are planned; they are not implemented in this preview.
 
 ## Contributing
 
