@@ -9,7 +9,7 @@ import sqlite3
 
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field, StrictStr
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -107,6 +107,25 @@ def create_app(database_path=None, *, allowed_hosts=("localhost", "127.0.0.1", "
     def project_exists(w, project):
         if not w.db.execute("SELECT 1 FROM projects WHERE id=?", (project,)).fetchone():
             raise ValueError("Unknown project")
+
+    studio_dir = Path(__file__).resolve().with_name("studio")
+    studio_headers = {
+        "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer",
+    }
+
+    @app.get("/", include_in_schema=False)
+    def studio():
+        return FileResponse(studio_dir / "index.html", media_type="text/html", headers=studio_headers)
+
+    @app.get("/studio/style.css", include_in_schema=False)
+    def studio_css():
+        return FileResponse(studio_dir / "style.css", media_type="text/css", headers=studio_headers)
+
+    @app.get("/studio/app.js", include_in_schema=False)
+    def studio_js():
+        return FileResponse(studio_dir / "app.js", media_type="text/javascript", headers=studio_headers)
 
     @app.get("/api/health")
     def health():
