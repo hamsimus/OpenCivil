@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: GPL-3.0-only
+import tempfile
+import unittest
+from pathlib import Path
+from fastapi.testclient import TestClient
+from api import create_app
+
+
+class ApiTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        app = create_app(Path(self.tmp.name) / "test.sqlite", allowed_hosts=("testserver",))
+        self.client = TestClient(app)
+        self.client.__enter__()
+
+    def tearDown(self):
+        self.client.__exit__(None, None, None)
+        self.tmp.cleanup()
+
+    def post_id(self, url, data):
+        r = self.client.post(url, json=data)
+        self.assertEqual(r.status_code, 201, r.text)
+        return r.json()["id"]
+
+    def test_estimate_lifecycle(self):
+        p = self.post_id("/api/projects", {"name":"Synthetic road"})
+        url = f"/api/projects/{p}"
+        i = self.post_id(url+"/items", {"code":"DEMO-01","description":"Sample","unit":"m3"})
+        price = self.post_id(url+f"/items/{i}/prices", {"kind":"contract","amount":"12.345678","source":"Synthetic"})
+        a = self.post_id(url+"/estimates", {"name":"Baseline"})
+        b = self.post_id(url+"/estimates", {"name":"Alternative"})
+        self.assertEqual(self.client.put(url+f"/estimates/{a}/lines/{i}",json={"price_id":price,"quantity":"10"}).status_code,200)
+        self.assertEqual(self.client.put(url+f"/estimates/{b}/lines/{i}",json={"price_id":price,"quantity":"20"}).status_code,200)
+        self.assertEqual(self.client.get(url+f"/estimates/{a}/lines").json()[0]["total"],"123.46")
+        self.assertEqual(self.client.get(url+f"/comparison?a={a}&b={b}").json()[0]["difference_a_minus_b"],"-123.45")
+        self.assertEqual(self.client.patch(url+f"/items/{i}",json={"description":"Updated"}).status_code,200)
+        self.assertEqual(self.client.get(url+"/items").json()[0]["description"],"Updated")
+
+    def test_invalid_decimal_and_cross_origin(self):
+        url="/api/calculations/rebar-balance"
+        data={"opening":"0","received":"100","installed":"90","closing":"5"}
+        self.assertEqual(self.client.post(url,json=data).json()["residual_kg"],"5")
+        self.assertEqual(self.client.post(url,json={**data,"received":"NaN"}).status_code,422)
+        self.assertEqual(self.client.post(url,json={**data,"received":100}).status_code,422)
+        self.assertEqual(self.client.post(url,json=data,headers={"Origin":"https://foreign.example"}).status_code,403)
+
+    def test_unknown_and_duplicate(self):
+        p=self.post_id("/api/projects",{"name":"Synthetic"})
+        url=f"/api/projects/{p}/items"
+        data={"code":"A","description":"Example","unit":"m"}
+        self.post_id(url,data)
+        self.assertEqual(self.client.post(url,json=data).status_code,409)
+        self.assertEqual(self.client.get("/api/projects/999/items").status_code,422)
+
+    def test_cross_project_line_rejected(self):
+        a=self.post_id("/api/projects",{"name":"A"})
+        b=self.post_id("/api/projects",{"name":"B"})
+        i=self.post_id(f"/api/projects/{a}/items",{"code":"A","description":"Example","unit":"m"})
+        price=self.post_id(f"/api/projects/{a}/items/{i}/prices",{"kind":"contract","amount":"1","source":"Synthetic"})
+        est=self.post_id(f"/api/projects/{b}/estimates",{"name":"Baseline"})
+        r=self.client.put(f"/api/projects/{a}/estimates/{est}/lines/{i}",json={"price_id":price,"quantity":"1"})
+        self.assertEqual(r.status_code,409)
+
+
+if __name__ == "__main__":
+    unittest.main()
