@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenCivil | Engineering Studio</title>
 <link rel="stylesheet" href="/studio/style.css">
+<script src="/studio/pricing.js" defer></script>
 <script src="/studio/app.js" defer></script>
 </head>
 <body>
@@ -16,6 +17,7 @@
     <button data-page="estimate">02 · Keşif düzenleyici</button>
     <button data-page="comparison">03 · Mukayeseli keşif</button>
     <button data-page="rebar">04 · Donatı kütle dengesi</button>
+    <button data-page="pricing">05 · Rayiç ve analiz</button>
   </nav>
   <div class="sidebar-footer">LOCAL WORKSPACE<br>Geliştirme önizlemesi · GPL-3.0</div>
 </aside>
@@ -41,6 +43,34 @@
       <div class="table-wrap"><table><thead><tr><th>Tür</th><th>Versiyon</th><th>Fiyat</th><th>Kaynak</th></tr></thead><tbody id="price-rows"></tbody></table></div>
     </section>
   </section>
+  <section id="pricing" class="page" hidden>
+    <div class="page-heading"><div><h2>Rayiç ve birim fiyat analizi</h2>
+    <p>Bir imalat birimi için kaynak tüketimini girin. Öneriler sözleşme onayı değildir.</p></div></div>
+    <section class="panel">
+      <h3>Rayiç kütüphanesi</h3>
+      <form id="rate-form" class="form-row">
+        <label>Kod<input name="code" required maxlength="100"></label>
+        <label>Tanım<input name="description" maxlength="2000"></label>
+        <label>Tür<select name="category"><option value="material">Malzeme</option><option value="labor">İşçilik</option><option value="equipment">Makine</option><option value="transport">Nakliye</option><option value="other">Diğer</option></select></label>
+        <label>Birim<input name="unit" required maxlength="40"></label>
+        <label>Fiyat<input name="rate" inputmode="decimal" required></label>
+        <label>Kaynak<input name="source" required maxlength="500"></label>
+        <button class="primary">Sürüm ekle</button>
+      </form>
+      <label>Rayiç ara<input type="search" id="rate-search" placeholder="Kod, tanım veya kaynak"></label>
+      <div class="table-wrap"><table><thead><tr><th>Kod</th><th>Tanım</th><th>Tür</th><th>Birim</th><th>Fiyat</th><th>Kaynak</th><th>Analiz</th></tr></thead><tbody id="rates"></tbody></table></div>
+    </section>
+    <section class="panel">
+      <div class="form-row"><label>Poz<select id="output"></select></label><label>Kayıtlı analiz<select id="revision"></select></label>
+      <label>İlave (%)<input id="markup" inputmode="decimal"></label></div>
+      <p class="hint">Kütüphaneden satır ekleyin. Katsayı = kaynak miktarı / poz birimi. Enter ile alt hücreye geçin.</p>
+      <div class="table-wrap"><table><thead><tr><th>Rayiç</th><th>Birim</th><th>Kaynak</th><th>Fiyat</th><th>Katsayı</th><th>Tutar</th><th>İşlem</th></tr></thead><tbody id="analysis-lines"></tbody></table></div>
+      <div class="total" id="analysis-result" aria-live="polite"></div>
+      <button id="save-analysis" class="primary">Hesapla ve revizyon kaydet</button>
+      <button id="propose" disabled>Öneri fiyatı oluştur</button>
+      <details><summary>Hesap izi</summary><pre id="trace"></pre></details>
+    </section>
+  </section>
   <section id="estimate" class="page" hidden>
     <div class="page-heading"><div><h2>Keşif düzenleyici</h2><p>Miktar ve fiyat versiyonu seçimi; parasal sonuçlar sunucuda hesaplanır.</p></div></div>
     <section class="panel">
@@ -54,8 +84,8 @@
   <section id="comparison" class="page" hidden>
     <div class="page-heading"><div><h2>Mukayeseli keşif</h2><p>İki kayıtlı keşfi karşılaştır. Fark = A − B.</p></div></div>
     <section class="panel"><form id="compare-form" class="form-row"><label>Keşif A<select id="compare-a" required></select></label><label>Keşif B<select id="compare-b" required></select></label><button class="primary">Karşılaştır</button></form>
-      <div class="table-wrap"><table><thead><tr><th>Poz</th><th>Birim</th><th>A miktar</th><th>A fiyat</th><th>A tutar</th><th>B miktar</th><th>B fiyat</th><th>B tutar</th><th>Fark A−B</th></tr></thead><tbody id="comparison-rows"></tbody></table></div>
-      <div class="total">Toplam fark <strong id="comparison-total">—</strong></div><p class="hint">—: keşifte kayıt bulunmuyor; açıkça girilmiş sıfırdan farklıdır.</p>
+      <div class="table-wrap"><table><thead><tr><th>Poz</th><th>Birim</th><th>A miktar</th><th>A fiyat</th><th>A tutar</th><th>B miktar</th><th>B fiyat</th><th>B tutar</th><th>Miktar A−B</th><th>Fark A−B</th></tr></thead><tbody id="comparison-rows"></tbody></table></div>
+      <div class="total"><span id="scenario-totals"></span> Toplam fark <strong id="comparison-total">—</strong></div><p class="hint">—: keşifte kayıt bulunmuyor; açıkça girilmiş sıfırdan farklıdır.</p>
     </section>
   </section>
   <section id="rebar" class="page" hidden>

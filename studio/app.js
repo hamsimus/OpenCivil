@@ -44,7 +44,7 @@ function cell(tr, value, className="") {
 function input(value,label){const el=document.createElement("input");el.value=value??"";el.setAttribute("aria-label",label);return el;}
 function button(text,handler){const b=document.createElement("button");b.type="button";b.textContent=text;b.addEventListener("click",run(handler));return b;}
 function changed(tr){tr.classList.add("dirty");}
-function dirty(){return !!document.querySelector("tr.dirty");}
+function dirty(){return !!document.querySelector("tr.dirty, #pricing.dirty");}
 function canReload(){return !dirty()||window.confirm("Kaydedilmemiş tablo düzenlemeleri silinecek. Devam edilsin mi?");}
 window.addEventListener("beforeunload",event=>{if(dirty()){event.preventDefault();event.returnValue="";}});
 function cents(s) {
@@ -57,7 +57,7 @@ function amount(n) {
   const a=n<0n?-n:n;return (n<0n?"−":"")+(a/100n).toString()+"."+String(a%100n).padStart(2,"0")+" "+state.currency;
 }
 function sum(rows,key){return rows.reduce((n,r)=>n+cents(r[key]),0n);}
-function clearComparison(){$("comparison-rows").replaceChildren();$("comparison-total").textContent="—";}
+function clearComparison(){$("scenario-totals").textContent="";$("comparison-rows").replaceChildren();$("comparison-total").textContent="—";}
 async function loadProjects(preferred=state.project){
   const projects=await request("/api/projects");
   options($("project"),projects.map(p=>({id:p.id,label:p.name+" · "+p.currency})),preferred,"Proje seçiniz");
@@ -79,7 +79,7 @@ async function loadWorkspace(){
   for(const id of ["estimate-select","compare-a","compare-b"])options($(id),estOptions,$(id).value);
   if(!$("estimate-select").value&&estimates.length)$("estimate-select").value=String(estimates[0].id);
   state.estimate=$("estimate-select").value;
-  await loadPrices();await loadEstimate();
+  await loadPricing();await loadPrices();await loadEstimate();
   status("Proje hazır · veriler yerel SQLite çalışma alanından okunuyor.");
 }
 function renderItems(){
@@ -141,6 +141,26 @@ $("price-item").addEventListener("change",run(loadPrices));
 $("price-form").addEventListener("submit",run(async e=>{if(!canReload())return;const id=$("price-item").value;if(!id)throw Error("Poz seçin.");const d=formData(e.target);d.amount=decimal(d.amount);await request(base()+"/items/"+id+"/prices","POST",d);e.target.querySelector('[name="amount"]').value="";e.target.querySelector('[name="source"]').value="";await loadWorkspace();status("Yeni fiyat versiyonu kaydedildi.");}));
 $("estimate-form").addEventListener("submit",run(async e=>{if(!canReload())return;const r=await request(base()+"/estimates","POST",formData(e.target));e.target.reset();await loadWorkspace();$("estimate-select").value=String(r.id);state.estimate=String(r.id);await loadEstimate();status("Keşif oluşturuldu.");}));
 $("estimate-select").addEventListener("change",run(async()=>{if(!canReload()){$("estimate-select").value=state.estimate;return;}state.estimate=$("estimate-select").value;await loadWorkspace();}));
-$("compare-form").addEventListener("submit",run(async()=>{const a=$("compare-a").value,b=$("compare-b").value;if(!a||!b||a===b)throw Error("İki farklı keşif seçin.");clearComparison();const data=await request(base()+"/comparison?a="+encodeURIComponent(a)+"&b="+encodeURIComponent(b));const body=$("comparison-rows");for(const r of data){const tr=row(body);cell(tr,r.code);cell(tr,r.unit);for(const x of [r.a,r.b]){cell(tr,x?.quantity);cell(tr,x?.amount,"money");cell(tr,x?.total,"money");}cell(tr,r.difference_a_minus_b,"money");}$("comparison-total").textContent=amount(sum(data,"difference_a_minus_b"));status("Kayıtlı keşifler karşılaştırıldı. Kaydedilmemiş değişiklikler dahil değildir.");}));
+$("compare-form").addEventListener("submit",run(async()=>{
+  const a=$("compare-a").value,b=$("compare-b").value;
+  if(!a||!b||a===b)throw Error("İki farklı keşif seçin.");
+  clearComparison();
+  const data=await request(base()+"/comparison?"+new URLSearchParams({a,b}));
+  for(const r of data){
+    const tr=row($("comparison-rows"));
+    cell(tr,r.code);cell(tr,r.unit);
+    for(const x of [r.a,r.b]){
+      cell(tr,x?.quantity);
+      cell(tr,x ? kinds[x.kind]+" v"+x.version+" · "+x.amount : null,"money");
+      cell(tr,x?.total,"money");
+    }
+    cell(tr,r.quantity_a_minus_b,"money");cell(tr,r.difference_a_minus_b,"money");
+  }
+  $("scenario-totals").textContent="A: "+amount(sum(data,"total_a"))+" · B: "+amount(sum(data,"total_b"))+" · ";
+  $("comparison-total").textContent=amount(sum(data,"difference_a_minus_b"));
+  status("Kayıtlı keşifler karşılaştırıldı. Kaydedilmemiş değişiklikler dahil değildir.");
+}));
+for(const id of ["compare-a","compare-b"])$(id).addEventListener("change",clearComparison);
 $("rebar-form").addEventListener("submit",run(async e=>{$("rebar-result").textContent="";const data=formData(e.target);for(const k in data)data[k]=decimal(data[k]);const r=await request("/api/calculations/rebar-balance","POST",data);$("rebar-result").textContent=["Mevcut: "+r.available_kg+" kg","Tüketilen: "+r.consumed_kg+" kg","Açıklanamayan fark: "+r.residual_kg+" kg","Fark oranı: "+(r.residual_pct??"Hesaplanamaz")+(r.residual_pct===null?"":" %"),r.needs_reconciliation?"Uyarı: kütle dengesi kontrol edilmeli.":"Farkın nedenini ayrıca doğrulayın."].join("\n");status("Kütle dengesi hesaplandı (kayıt oluşturulmadı).");}));
+initPricing();
 run(async()=>{await request("/api/health");await loadProjects();})();
