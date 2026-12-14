@@ -33,6 +33,8 @@ python -m unittest discover -s tests -v
 
 ## Desktop preview (optional)
 
+Studio remains the primary project workspace. This standalone calculator preview does not open or modify Studio databases.
+
 The English-language desktop interface uses the same calculation core as the CLI. Install Python 3.12 and run:
 
 ```sh
@@ -68,3 +70,24 @@ Report reproducible calculation errors or suggest improvements through GitHub Is
 ## License
 
 GPL-3.0-only. See [LICENSE](LICENSE). Provided without warranty.
+
+## Project workspace (developer preview)
+
+See [workspace architecture](docs/project-workspace.md) for the offline SQLite data layer, versioned prices, comparative estimates and reinforcement reconciliation. The local Studio preview provides editable project data screens.
+
+### Run Studio locally (development preview)
+
+```sh
+python -m pip install -r requirements-api.txt
+python api.py
+```
+
+Open `http://127.0.0.1:8765/`. See [local API and Studio documentation](docs/local-api.md). Use fabricated data only; this is not a production-ready commercial workspace.
+
+## Calculation registry (developer preview)
+
+See [calculation registry and publication policy](docs/calculation-registry.md) for versioned arithmetic rules, local reference metadata and calculation snapshots. No technical standards or project workbooks are bundled. The rules are not verified against a contract or standard.
+
+## Resource pricing and comparison (development preview)
+
+See the [schema v3 workflow and audit](docs/pricing-workspace.md) before opening an existing workspace. Use a disposable copy with synthetic data. Opening the database upgrades it automatically.
