@@ -22,6 +22,21 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(r.status_code, 201, r.text)
         return r.json()["id"]
 
+    def test_rule_registry_and_reference_snapshot(self):
+        rules = self.client.get("/api/rules").json()
+        self.assertEqual(len(rules), 3)
+        inputs = {"quantity":"2","unit_price":"3.005"}
+        url = "/api/rules/OC-COST-001/1.0.0/evaluate"
+        self.assertEqual(self.client.post(url,json={"inputs":inputs}).json()["result"],"6.01")
+        self.assertEqual(self.client.post(url,json={"inputs":{"quantity":2,"unit_price":"3"}}).status_code,422)
+        p = self.post_id("/api/projects",{"name":"Synthetic"})
+        root = f"/api/projects/{p}"
+        ref = self.post_id(root+"/references",{"title":"Demo source","edition":"Example","locator":"Section X"})
+        response = self.client.post(root+"/calculations",json={"code":"OC-COST-001","version":"1.0.0","inputs":inputs,"reference_id":ref})
+        self.assertEqual(response.status_code,201,response.text)
+        self.assertEqual(response.json()["snapshot"]["reference_status"],"user_selected_unverified")
+        self.assertEqual(self.client.get(root+"/calculations").json()[0]["snapshot"]["result"],"6.01")
+
     def test_studio_assets(self):
         home = self.client.get("/")
         self.assertEqual(home.status_code, 200)
