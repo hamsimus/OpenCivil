@@ -1,34 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Offline project data service; no telemetry or network calls."""
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, localcontext
+from decimal import Decimal
+from calculation_registry import decimal_value, decimal_text, line_total, evaluate
 from pathlib import Path
 import json
 import sqlite3
-
-
-def decimal_value(value):
-    if isinstance(value, bool):
-        raise ValueError("Expected a non-negative decimal")
-    try:
-        result = Decimal(str(value))
-    except (InvalidOperation, ValueError):
-        raise ValueError("Invalid decimal") from None
-    if not result.is_finite() or result < 0 or result > Decimal("1e15"):
-        raise ValueError("Decimal outside supported range")
-    if result.as_tuple().exponent < -9:
-        raise ValueError("At most nine decimal places")
-    return result
-
-
-def decimal_text(value):
-    return format(decimal_value(value), "f")
-
-
-def line_total(quantity, price):
-    with localcontext() as ctx:
-        ctx.prec = 60
-        return (decimal_value(quantity) * decimal_value(price)).quantize(
-            Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
 def rebar_balance(opening, received, installed, closing, returned=0, reusable=0):
@@ -59,7 +35,14 @@ class Workspace:
         version = self.db.execute("PRAGMA user_version").fetchone()[0]
         if version == 0:
             self.db.executescript("BEGIN;\n" + Path(__file__).with_name("schema.sql").read_text(encoding="utf-8") + "\nCOMMIT;")
-        elif version != 1:
+            version = 1
+        if version == 1:
+            try:
+                self.db.executescript("BEGIN IMMEDIATE;\n" + (Path(__file__).with_name("migrations") / "002_calculations.sql").read_text(encoding="utf-8") + "\nCOMMIT;")
+            except Exception:
+                self.db.close()
+                raise
+        elif version != 2:
             self.db.close()
             raise ValueError("Unsupported workspace schema version")
 
@@ -145,3 +128,38 @@ class Workspace:
             result.append({"code":(x or y)["code"],"unit":(x or y)["unit"],
                            "a":x,"b":y,"total_a":ta,"total_b":tb,"difference_a_minus_b":ta-tb})
         return result
+
+    def add_reference(self, project, title, edition, locator):
+        # Bibliographic metadata only. No source text, attachment or file import.
+        with self.db:
+            return self._insert(
+                "INSERT INTO reference_records(project_id,title,edition,locator) VALUES(?,?,?,?)",
+                (project, title.strip(), edition.strip(), locator.strip()))
+
+    def references(self, project):
+        return [dict(r) for r in self.db.execute(
+            "SELECT id,title,edition,locator,created_at FROM reference_records WHERE project_id=? ORDER BY id",
+            (project,))]
+
+    def record_calculation(self, project, code, version, inputs, reference_id=None):
+        snapshot = evaluate(code, version, inputs)
+        if reference_id is not None:
+            reference = self.db.execute(
+                "SELECT id,title,edition,locator FROM reference_records WHERE project_id=? AND id=?",
+                (project, reference_id)).fetchone()
+            if reference is None:
+                raise ValueError("Reference does not belong to this project")
+            snapshot["user_reference"] = dict(reference)
+            snapshot["reference_status"] = "user_selected_unverified"
+        with self.db:
+            cid = self._insert(
+                "INSERT INTO calculation_records(project_id,reference_id,rule_code,rule_version,snapshot) VALUES(?,?,?,?,?)",
+                (project, reference_id, code, version, json.dumps(snapshot, ensure_ascii=False)))
+            self._audit(project, "calculation", cid, "create", {"code": code, "version": version})
+        return {"id": cid, "snapshot": snapshot}
+
+    def calculations(self, project):
+        return [dict(id=r["id"], created_at=r["created_at"], snapshot=json.loads(r["snapshot"]))
+                for r in self.db.execute(
+                    "SELECT id,created_at,snapshot FROM calculation_records WHERE project_id=? ORDER BY id",
+                    (project,))]
