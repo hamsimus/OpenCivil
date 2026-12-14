@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenCivil | Engineering Studio</title>
+<link rel="stylesheet" href="/studio/style.css">
+<script src="/studio/app.js" defer></script>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand">Open<span>Civil</span><small>ENGINEERING STUDIO</small></div>
+  <div class="section-label">ÇALIŞMA ALANI</div>
+  <nav>
+    <button data-page="catalog" class="active">01 · Poz ve fiyat kütüphanesi</button>
+    <button data-page="estimate">02 · Keşif düzenleyici</button>
+    <button data-page="comparison">03 · Mukayeseli keşif</button>
+    <button data-page="rebar">04 · Donatı kütle dengesi</button>
+  </nav>
+  <div class="sidebar-footer">LOCAL WORKSPACE<br>Geliştirme önizlemesi · GPL-3.0</div>
+</aside>
+<main>
+  <header><div><div class="eyebrow">PROJECT CONTROLS / WORKSPACE</div><h1>Proje çalışma alanı</h1></div><span class="badge">YEREL VERİ TABANI</span></header>
+  <div class="notice">Geliştirme önizlemesi — yalnızca temsili kayıtlarla deneyin. Henüz onaylı hakediş, YBF analizi veya doğrulanmış fire defteri değildir.</div>
+  <section class="panel project-panel">
+    <label>Aktif proje<select id="project"></select></label>
+    <form id="project-form"><label>Yeni proje adı<input name="name" required maxlength="250" placeholder="Örnek altyapı projesi"></label><label>Para birimi<input name="currency" value="TRY" pattern="[A-Z]{3}" maxlength="3" required></label><button class="primary">Proje oluştur</button></form>
+  </section>
+  <div id="status" role="status" aria-live="polite">Yerel bağlantı kontrol ediliyor…</div>
+  <div id="workspace">
+  <section id="catalog" class="page">
+    <div class="page-heading"><div><h2>Poz ve fiyat kütüphanesi</h2><p>Pozları tanımla, açıklamaları düzenle; yeni fiyatı ayrı bir versiyon olarak kaydet.</p></div></div>
+    <section class="panel"><h3>Poz ekle</h3>
+      <form id="item-form" class="form-row"><label>Poz no<input name="code" required maxlength="100"></label><label>İmalat açıklaması<input name="description" maxlength="2000"></label><label>Birim<input name="unit" required maxlength="40" placeholder="m³"></label><button class="primary">Ekle</button></form>
+      <label>Tabloda ara<input id="search" type="search" placeholder="Poz veya açıklama"></label>
+      <div class="table-wrap"><table><thead><tr><th>Poz no</th><th>İmalat açıklaması (düzenlenebilir)</th><th>Birim</th><th>İşlem</th></tr></thead><tbody id="item-rows"></tbody></table></div>
+    </section>
+    <section class="panel"><h3>Birim fiyat versiyonları</h3>
+      <form id="price-form" class="form-row"><label>Poz<select id="price-item" required></select></label><label>Tür<select name="kind"><option value="contract">Sözleşme</option><option value="estimate">Keşif</option><option value="new">Yeni fiyat</option><option value="revised">Revize</option></select></label><label>Birim fiyat<input name="amount" inputmode="decimal" required></label><label>Kaynak<input name="source" maxlength="500" required></label><button class="primary">Versiyon ekle</button></form>
+      <p class="hint">Mevcut fiyatlar değişmez. Yeni versiyon, keşifte seçildiğinde uygulanır.</p>
+      <div class="table-wrap"><table><thead><tr><th>Tür</th><th>Versiyon</th><th>Fiyat</th><th>Kaynak</th></tr></thead><tbody id="price-rows"></tbody></table></div>
+    </section>
+  </section>
+  <section id="estimate" class="page" hidden>
+    <div class="page-heading"><div><h2>Keşif düzenleyici</h2><p>Miktar ve fiyat versiyonu seçimi; parasal sonuçlar sunucuda hesaplanır.</p></div></div>
+    <section class="panel">
+      <form id="estimate-form" class="form-row"><label>Yeni keşif adı<input name="name" required maxlength="250"></label><button class="primary">Keşif oluştur</button></form>
+      <label>Aktif keşif<select id="estimate-select"></select></label>
+      <p class="hint">Satırlarda miktarı ve fiyatı seçip Kaydet'e basın. Boş miktar kayıt oluşturmaz; açıkça 0 girilebilir.</p>
+      <div class="table-wrap"><table><thead><tr><th>Poz</th><th>Açıklama</th><th>Birim</th><th>Fiyat versiyonu</th><th>Miktar</th><th>Kayıtlı tutar</th><th>İşlem</th></tr></thead><tbody id="estimate-rows"></tbody></table></div>
+      <div class="total">Kayıtlı keşif toplamı <strong id="estimate-total">—</strong></div>
+    </section>
+  </section>
+  <section id="comparison" class="page" hidden>
+    <div class="page-heading"><div><h2>Mukayeseli keşif</h2><p>İki kayıtlı keşfi karşılaştır. Fark = A − B.</p></div></div>
+    <section class="panel"><form id="compare-form" class="form-row"><label>Keşif A<select id="compare-a" required></select></label><label>Keşif B<select id="compare-b" required></select></label><button class="primary">Karşılaştır</button></form>
+      <div class="table-wrap"><table><thead><tr><th>Poz</th><th>Birim</th><th>A miktar</th><th>A fiyat</th><th>A tutar</th><th>B miktar</th><th>B fiyat</th><th>B tutar</th><th>Fark A−B</th></tr></thead><tbody id="comparison-rows"></tbody></table></div>
+      <div class="total">Toplam fark <strong id="comparison-total">—</strong></div><p class="hint">—: keşifte kayıt bulunmuyor; açıkça girilmiş sıfırdan farklıdır.</p>
+    </section>
+  </section>
+  <section id="rebar" class="page" hidden>
+    <div class="page-heading"><div><h2>Donatı kütle dengesi</h2><p>Tek dönem ve tek malzeme grubu için geçici mutabakat hesabı.</p></div></div>
+    <section class="panel"><form id="rebar-form" class="form-row">
+      <label>Başlangıç stoku (kg)<input name="opening" value="0" required></label><label>Giriş (kg)<input name="received" required></label><label>İmalat (kg)<input name="installed" required></label><label>Kapanış stoku (kg)<input name="closing" required></label><label>İade (kg)<input name="returned" value="0" required></label><label>Ayrı kullanılabilir artık (kg)<input name="reusable" value="0" required></label><button class="primary">Hesapla</button>
+    </form><p class="hint">Kapanış stoku ayrı kaydedilen kullanılabilir artıkları içermez. Fark, doğrulanmış kesim firesi değildir. Sonuç bu önizlemede kaydedilmez.</p>
+    <div id="rebar-result" class="result"></div></section>
+  </section>
+  </div>
+  <footer>OpenCivil · Yerel tek kullanıcı · Mühendislik ve sözleşme doğrulaması gereklidir.</footer>
+</main>
+</body></html>
