@@ -51,3 +51,7 @@ Report reproducible calculation errors or suggest improvements through GitHub Is
 ## License
 
 GPL-3.0-only. See [LICENSE](LICENSE). Provided without warranty.
+
+## Project workspace (developer preview)
+
+See [workspace architecture](docs/project-workspace.md) for the offline SQLite data layer, versioned prices, comparative estimates and reinforcement reconciliation. It is not yet an end-user data-entry interface.
