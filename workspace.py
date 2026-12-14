@@ -35,7 +35,7 @@ class Workspace:
         version = self.db.execute("PRAGMA user_version").fetchone()[0]
         root = Path(__file__).parent
         scripts = [root / "schema.sql", root / "migrations/002_calculations.sql",
-                   root / "migrations/003_pricing.sql"]
+                   root / "migrations/003_pricing.sql", root / "migrations/004_registers.sql"]
         try:
             if not 0 <= version <= len(scripts):
                 raise ValueError("Unsupported workspace schema version")

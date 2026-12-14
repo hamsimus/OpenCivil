@@ -13,6 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field, StrictStr
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+import registers
 from pricing import Pricing
 from workspace import Workspace, rebar_balance
 from calculation_registry import list_rules, evaluate
@@ -22,6 +23,12 @@ from unit_price_analysis import analyze_unit_price
 class ProjectInput(BaseModel):
     name: str = Field(min_length=1, max_length=250)
     currency: str = Field(default="TRY", pattern=r"^[A-Z]{3}$")
+
+
+class RegisterInput(BaseModel, extra="forbid"):
+    values: list[StrictStr] = Field(min_length=1, max_length=20)
+    entry: int | None = Field(default=None, strict=True, gt=0, le=2**63-1)
+    revision: int | None = Field(default=None, strict=True, gt=0, le=2**63-1)
 
 
 class ItemInput(BaseModel):
@@ -203,6 +210,26 @@ def create_app(database_path=None, *, allowed_hosts=("localhost", "127.0.0.1", "
     def propose(project: int, analysis: int):
         with workspace() as w:
             return {"id": Pricing(w, project).propose(analysis)}
+
+    @app.get("/studio/registers.js", include_in_schema=False)
+    def register_js():
+        return FileResponse(studio_dir / "registers.js", media_type="text/javascript", headers=studio_headers)
+
+    @app.get("/api/registers")
+    def register_templates():
+        return registers.TEMPLATES
+
+    @app.get("/api/projects/{project}/registers/{key}")
+    def register_rows(project: int, key: str):
+        with workspace() as w:
+            project_exists(w, project)
+            return registers.listing(w, project, key)
+
+    @app.post("/api/projects/{project}/registers/{key}", status_code=201)
+    def register_save(project: int, key: str, data: RegisterInput):
+        with workspace() as w:
+            project_exists(w, project)
+            return registers.save(w, project, key, **data.model_dump())
 
     @app.get("/api/health")
     def health():
