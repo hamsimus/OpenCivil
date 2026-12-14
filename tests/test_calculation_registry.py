@@ -55,7 +55,7 @@ class RegistryTests(unittest.TestCase):
             db.close()
             w = Workspace(path)
             try:
-                self.assertEqual(w.db.execute("PRAGMA user_version").fetchone()[0],2)
+                self.assertEqual(w.db.execute("PRAGMA user_version").fetchone()[0],3)
                 self.assertEqual(w.db.execute("SELECT name FROM projects").fetchone()[0],"Synthetic")
                 ref = w.add_reference(1,"Example source","Demo edition","Example section")
                 rec = w.record_calculation(1,"OC-COST-001","1.0.0",{"quantity":"2","unit_price":"3"},ref)

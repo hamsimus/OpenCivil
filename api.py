@@ -13,6 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field, StrictStr
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from pricing import Pricing
 from workspace import Workspace, rebar_balance
 from calculation_registry import list_rules, evaluate
 from unit_price_analysis import analyze_unit_price
@@ -57,14 +58,27 @@ class RebarInput(BaseModel):
     reusable: StrictStr = Field(default="0", max_length=40)
 
 
-class ResourceLine(BaseModel):
+class RateInput(BaseModel, extra="forbid"):
     category: Literal["material", "labor", "equipment", "transport", "other"]
     code: str = Field(min_length=1, max_length=100)
     description: str = Field(default="", max_length=2000)
     unit: str = Field(min_length=1, max_length=40)
     source: str = Field(min_length=1, max_length=500)
-    coefficient: StrictStr = Field(max_length=40)
     rate: StrictStr = Field(max_length=40)
+
+
+class ResourceLine(RateInput):
+    coefficient: StrictStr = Field(max_length=40)
+
+
+class RateUse(BaseModel, extra="forbid"):
+    rate_id: int = Field(gt=0, strict=True, le=2**63-1)
+    coefficient: StrictStr = Field(max_length=40)
+
+
+class RevisionInput(BaseModel, extra="forbid"):
+    rows: list[RateUse] = Field(min_length=1, max_length=500)
+    markup_pct: StrictStr = Field(max_length=40)
 
 
 class UnitPriceAnalysisInput(BaseModel):
@@ -159,6 +173,36 @@ def create_app(database_path=None, *, allowed_hosts=("localhost", "127.0.0.1", "
     @app.get("/studio/app.js", include_in_schema=False)
     def studio_js():
         return FileResponse(studio_dir / "app.js", media_type="text/javascript", headers=studio_headers)
+
+    @app.get("/studio/pricing.js", include_in_schema=False)
+    def pricing_js():
+        return FileResponse(studio_dir / "pricing.js", media_type="text/javascript", headers=studio_headers)
+
+    @app.get("/api/projects/{project}/rates")
+    def rates(project: int):
+        with workspace() as w:
+            project_exists(w, project)
+            return Pricing(w, project).rates()
+
+    @app.post("/api/projects/{project}/rates", status_code=201)
+    def add_rate(project: int, data: RateInput):
+        with workspace() as w:
+            return {"id": Pricing(w, project).add_rate(**data.model_dump())}
+
+    @app.get("/api/projects/{project}/items/{item}/analyses")
+    def revisions(project: int, item: int):
+        with workspace() as w:
+            return Pricing(w, project).revisions(item)
+
+    @app.post("/api/projects/{project}/items/{item}/analyses", status_code=201)
+    def save_revision(project: int, item: int, data: RevisionInput):
+        with workspace() as w:
+            return Pricing(w, project).save(item, **data.model_dump())
+
+    @app.post("/api/projects/{project}/analyses/{analysis}/proposal", status_code=201)
+    def propose(project: int, analysis: int):
+        with workspace() as w:
+            return {"id": Pricing(w, project).propose(analysis)}
 
     @app.get("/api/health")
     def health():
