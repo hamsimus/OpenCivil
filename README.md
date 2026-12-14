@@ -64,3 +64,7 @@ python api.py
 ```
 
 Open `http://127.0.0.1:8765/`. See [local API and Studio documentation](docs/local-api.md). Use fabricated data only; this is not a production-ready commercial workspace.
+
+## Calculation registry (developer preview)
+
+See [calculation registry and publication policy](docs/calculation-registry.md) for versioned arithmetic rules, local reference metadata and calculation snapshots. No technical standards or project workbooks are bundled. The rules are not verified against a contract or standard.
