@@ -22,6 +22,23 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(r.status_code, 201, r.text)
         return r.json()["id"]
 
+    def test_saved_analysis(self):
+        root = "/api/projects/" + str(self.post_id("/api/projects", {"name": "Demo"}))
+        item = self.post_id(root+"/items", {"code": "P", "description": "", "unit": "m"})
+        rate = self.post_id(root+"/rates", {"code": "A", "category": "labor", "unit": "h",
+                                            "source": "Demo", "rate": "10"})
+        url = f"{root}/items/{item}/analyses"
+        data = {"rows": [{"rate_id": rate, "coefficient": "2"}], "markup_pct": "5"}
+        key = self.post_id(url, data)
+        data["rows"][0]["rate"] = "99"
+        self.assertEqual(self.client.post(url, json=data).status_code, 422)
+        proposal = f"{root}/analyses/{key}/proposal"
+        price = self.post_id(proposal, {})
+        self.assertEqual(self.client.post(proposal).status_code, 409)
+        saved = self.client.get(url).json()[0]
+        self.assertEqual(saved["price_id"], price)
+        self.assertEqual(saved["snapshot"]["proposed_unit_price"], "21.00")
+
     def test_unit_price_analysis(self):
         row = {"category":"material","code":"DEMO","unit":"kg","source":"Synthetic","coefficient":"2","rate":"12.50"}
         url = "/api/calculations/unit-price-analysis"

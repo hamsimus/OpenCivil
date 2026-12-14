@@ -68,3 +68,7 @@ Open `http://127.0.0.1:8765/`. See [local API and Studio documentation](docs/loc
 ## Calculation registry (developer preview)
 
 See [calculation registry and publication policy](docs/calculation-registry.md) for versioned arithmetic rules, local reference metadata and calculation snapshots. No technical standards or project workbooks are bundled. The rules are not verified against a contract or standard.
+
+## Resource pricing and comparison (development preview)
+
+See the [schema v3 workflow and audit](docs/pricing-workspace.md) before opening an existing workspace. Use a disposable copy with synthetic data. Opening the database upgrades it automatically.

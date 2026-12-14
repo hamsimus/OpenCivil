@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Offline project data service; no telemetry or network calls."""
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from calculation_registry import decimal_value, decimal_text, line_total, evaluate
 from pathlib import Path
 import json
@@ -33,18 +33,18 @@ class Workspace:
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA foreign_keys = ON")
         version = self.db.execute("PRAGMA user_version").fetchone()[0]
-        if version == 0:
-            self.db.executescript("BEGIN;\n" + Path(__file__).with_name("schema.sql").read_text(encoding="utf-8") + "\nCOMMIT;")
-            version = 1
-        if version == 1:
-            try:
-                self.db.executescript("BEGIN IMMEDIATE;\n" + (Path(__file__).with_name("migrations") / "002_calculations.sql").read_text(encoding="utf-8") + "\nCOMMIT;")
-            except Exception:
-                self.db.close()
-                raise
-        elif version != 2:
+        root = Path(__file__).parent
+        scripts = [root / "schema.sql", root / "migrations/002_calculations.sql",
+                   root / "migrations/003_pricing.sql"]
+        try:
+            if not 0 <= version <= len(scripts):
+                raise ValueError("Unsupported workspace schema version")
+            if version < len(scripts):
+                sql = "\n".join(p.read_text(encoding="utf-8") for p in scripts[version:])
+                self.db.executescript("BEGIN IMMEDIATE;\n" + sql + "\nCOMMIT;")
+        except Exception:
             self.db.close()
-            raise ValueError("Unsupported workspace schema version")
+            raise
 
     def close(self):
         self.db.close()
@@ -82,14 +82,17 @@ class Workspace:
         with self.db:
             # Serialize version allocation with the SQLite write lock.
             self.db.execute("BEGIN IMMEDIATE")
-            version = self.db.execute(
-                "SELECT COALESCE(MAX(version),0)+1 FROM price_versions WHERE item_id=? AND kind=?",
-                (item, kind)).fetchone()[0]
-            price = self._insert(
-                "INSERT INTO price_versions(project_id,item_id,kind,version,amount,source) VALUES(?,?,?,?,?,?)",
-                (project,item,kind,version,amount,source))
-            self._audit(project,"price",price,"create",{"kind":kind,"version":version,"amount":amount})
-            return price
+            return self._insert_price(project, item, kind, amount, source)
+
+    def _insert_price(self, project, item, kind, amount, source):
+        version = self.db.execute(
+            "SELECT COALESCE(MAX(version),0)+1 FROM price_versions WHERE item_id=? AND kind=?",
+            (item, kind)).fetchone()[0]
+        price = self._insert(
+            "INSERT INTO price_versions(project_id,item_id,kind,version,amount,source) VALUES(?,?,?,?,?,?)",
+            (project,item,kind,version,amount,source))
+        self._audit(project,"price",price,"create",{"kind":kind,"version":version,"amount":amount})
+        return price
 
     def create_estimate(self, project, name):
         with self.db:
@@ -112,7 +115,7 @@ class Workspace:
         if self.db.execute("SELECT 1 FROM estimates WHERE project_id=? AND id=?", (project,estimate)).fetchone() is None:
             raise ValueError("Unknown estimate")
         rows = self.db.execute(
-            """SELECT w.id,w.code,w.description,w.unit,e.quantity,p.amount,p.id AS price_id
+            """SELECT w.id,w.code,w.description,w.unit,e.quantity,p.amount,p.id AS price_id,p.kind,p.version
             FROM estimate_lines e JOIN work_items w ON w.id=e.item_id
             JOIN price_versions p ON p.id=e.price_id
             WHERE e.project_id=? AND e.estimate_id=? ORDER BY w.code""", (project,estimate))
@@ -125,8 +128,13 @@ class Workspace:
         for item in sorted(a.keys() | b.keys(), key=lambda i:(a.get(i) or b[i])["code"]):
             x,y = a.get(item),b.get(item)
             ta,tb = x["total"] if x else Decimal(0),y["total"] if y else Decimal(0)
+            with localcontext() as ctx:
+                ctx.prec = 40
+                difference = ta - tb
+                quantity_delta = (Decimal(x["quantity"]) if x else 0) - (Decimal(y["quantity"]) if y else 0)
             result.append({"code":(x or y)["code"],"unit":(x or y)["unit"],
-                           "a":x,"b":y,"total_a":ta,"total_b":tb,"difference_a_minus_b":ta-tb})
+                           "a":x,"b":y,"total_a":ta,"total_b":tb,"difference_a_minus_b":difference,
+                           "quantity_a_minus_b":quantity_delta})
         return result
 
     def add_reference(self, project, title, edition, locator):
