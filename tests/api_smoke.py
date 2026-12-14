@@ -22,6 +22,18 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(r.status_code, 201, r.text)
         return r.json()["id"]
 
+    def test_studio_assets(self):
+        home = self.client.get("/")
+        self.assertEqual(home.status_code, 200)
+        self.assertIn("OpenCivil", home.text)
+        self.assertIn("frame-ancestors 'none'", home.headers["content-security-policy"])
+        self.assertEqual(home.headers["cache-control"], "no-store")
+        for path, expected in [("/studio/style.css", "text/css"), ("/studio/app.js", "text/javascript")]:
+            response = self.client.get(path)
+            self.assertEqual(response.status_code, 200)
+            self.assertIn(expected, response.headers["content-type"])
+        self.assertEqual(self.client.get("/studio/unknown").status_code, 404)
+
     def test_estimate_lifecycle(self):
         p = self.post_id("/api/projects", {"name":"Synthetic road"})
         url = f"/api/projects/{p}"

@@ -54,4 +54,13 @@ GPL-3.0-only. See [LICENSE](LICENSE). Provided without warranty.
 
 ## Project workspace (developer preview)
 
-See [workspace architecture](docs/project-workspace.md) for the offline SQLite data layer, versioned prices, comparative estimates and reinforcement reconciliation. It is not yet an end-user data-entry interface.
+See [workspace architecture](docs/project-workspace.md) for the offline SQLite data layer, versioned prices, comparative estimates and reinforcement reconciliation. The local Studio preview provides editable project data screens.
+
+### Run Studio locally (development preview)
+
+```sh
+python -m pip install -r requirements-api.txt
+python api.py
+```
+
+Open `http://127.0.0.1:8765/`. See [local API and Studio documentation](docs/local-api.md). Use fabricated data only; this is not a production-ready commercial workspace.
