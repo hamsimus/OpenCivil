@@ -116,11 +116,13 @@ class Workspace:
         quantity = decimal_text(quantity)
         with self.db:
             previous = self.db.execute("SELECT price_id,quantity FROM estimate_lines WHERE estimate_id=? AND item_id=? AND project_id=?", (estimate,item,project)).fetchone()
-            self.db.execute(
+            cursor = self.db.execute(
                 """INSERT INTO estimate_lines(project_id,estimate_id,item_id,price_id,quantity) VALUES(?,?,?,?,?)
                 ON CONFLICT(estimate_id,item_id) DO UPDATE SET price_id=excluded.price_id, quantity=excluded.quantity
                 WHERE estimate_lines.project_id=excluded.project_id""",
                 (project,estimate,item,price,quantity))
+            if cursor.rowcount != 1:
+                raise ValueError("Estimate does not belong to this project")
             self._audit(project,"estimate",estimate,"set_line",{"item":item,"before":dict(previous) if previous else None,"price":price,"quantity":quantity})
 
     def estimate_rows(self, project, estimate):
