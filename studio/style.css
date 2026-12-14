@@ -6,3 +6,8 @@
 #pricing.dirty #analysis-result{color:#895010}
 #pricing .table-wrap{max-height:24rem;overflow:auto}
 #pricing thead{position:sticky;top:0;background:#eef4f7}
+#batch{border:1px solid #cedbe1;border-radius:12px;max-width:90vw}
+#batch::backdrop{background:#132a3e88}
+#batch textarea{display:block;width:100%;font:inherit}
+#batch-preview{max-height:32vh;overflow:auto}
+#first-row,#last-row{width:7rem}
