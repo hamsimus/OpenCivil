@@ -232,3 +232,14 @@ __marimo__/
 /workspaces/
 /imports/
 /exports/
+
+# Private reference documents and project files; never include in public commits
+*.pdf
+*.PDF
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.xlsm
+/private-references/
+/private-data/
