@@ -14,8 +14,8 @@ def decimal_value(value):
         raise ValueError("Invalid decimal") from None
     if not result.is_finite() or result < 0 or result > Decimal("1e15"):
         raise ValueError("Decimal outside supported range")
-    if result.as_tuple().exponent < -9:
-        raise ValueError("At most nine decimal places")
+    if not -9 <= result.as_tuple().exponent <= 15:
+        raise ValueError("Unsupported decimal scale (at most nine decimal places)")
     return result
 
 
