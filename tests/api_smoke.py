@@ -22,6 +22,14 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(r.status_code, 201, r.text)
         return r.json()["id"]
 
+    def test_unit_price_analysis(self):
+        row = {"category":"material","code":"DEMO","unit":"kg","source":"Synthetic","coefficient":"2","rate":"12.50"}
+        url = "/api/calculations/unit-price-analysis"
+        response = self.client.post(url,json={"rows":[row],"markup_pct":"20"})
+        self.assertEqual(response.status_code,200,response.text)
+        self.assertEqual(response.json()["proposed_unit_price"],"30.00")
+        self.assertEqual(self.client.post(url,json={"rows":[{**row,"rate":12.50}],"markup_pct":"20"}).status_code,422)
+
     def test_rule_registry_and_reference_snapshot(self):
         rules = self.client.get("/api/rules").json()
         self.assertEqual(len(rules), 3)
