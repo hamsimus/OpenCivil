@@ -22,6 +22,16 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(r.status_code, 201, r.text)
         return r.json()["id"]
 
+    def test_register_api(self):
+        project = self.post_id("/api/projects", {"name": "Demo"})
+        url = f"/api/projects/{project}/registers/profile"
+        data = {"values": ["Demo", "Value", "", "", ""]}
+        key = self.post_id(url, data)
+        data.update(entry=key, revision=1)
+        self.assertEqual(self.post_id(url, data), key)
+        self.assertEqual(self.client.post(url, json=data).status_code, 422)
+        self.assertEqual(self.client.get(url).json()["rows"][0]["revision"], 2)
+
     def test_saved_analysis(self):
         root = "/api/projects/" + str(self.post_id("/api/projects", {"name": "Demo"}))
         item = self.post_id(root+"/items", {"code": "P", "description": "", "unit": "m"})
