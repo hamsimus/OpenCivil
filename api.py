@@ -15,6 +15,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from workspace import Workspace, rebar_balance
 from calculation_registry import list_rules, evaluate
+from unit_price_analysis import analyze_unit_price
 
 
 class ProjectInput(BaseModel):
@@ -54,6 +55,21 @@ class RebarInput(BaseModel):
     closing: StrictStr = Field(max_length=40)
     returned: StrictStr = Field(default="0", max_length=40)
     reusable: StrictStr = Field(default="0", max_length=40)
+
+
+class ResourceLine(BaseModel):
+    category: Literal["material", "labor", "equipment", "transport", "other"]
+    code: str = Field(min_length=1, max_length=100)
+    description: str = Field(default="", max_length=2000)
+    unit: str = Field(min_length=1, max_length=40)
+    source: str = Field(min_length=1, max_length=500)
+    coefficient: StrictStr = Field(max_length=40)
+    rate: StrictStr = Field(max_length=40)
+
+
+class UnitPriceAnalysisInput(BaseModel):
+    rows: list[ResourceLine] = Field(min_length=1, max_length=500)
+    markup_pct: StrictStr = Field(max_length=40)
 
 
 class RuleInput(BaseModel):
@@ -212,6 +228,10 @@ def create_app(database_path=None, *, allowed_hosts=("localhost", "127.0.0.1", "
     def comparison(project: int, a: int, b: int):
         with workspace() as w:
             return exact(w.compare(project, a, b))
+
+    @app.post("/api/calculations/unit-price-analysis")
+    def unit_price_analysis(data: UnitPriceAnalysisInput):
+        return analyze_unit_price([row.model_dump() for row in data.rows], data.markup_pct)
 
     @app.get("/api/rules")
     def rules():
