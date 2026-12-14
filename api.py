@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field, StrictStr
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from workspace import Workspace, rebar_balance
+from calculation_registry import list_rules, evaluate
 
 
 class ProjectInput(BaseModel):
@@ -53,6 +54,22 @@ class RebarInput(BaseModel):
     closing: StrictStr = Field(max_length=40)
     returned: StrictStr = Field(default="0", max_length=40)
     reusable: StrictStr = Field(default="0", max_length=40)
+
+
+class RuleInput(BaseModel):
+    inputs: dict[str, StrictStr] = Field(max_length=20)
+
+
+class CalculationInput(RuleInput):
+    code: str = Field(max_length=50)
+    version: str = Field(max_length=30)
+    reference_id: int | None = Field(default=None, gt=0, strict=True)
+
+
+class ReferenceInput(BaseModel):
+    title: str = Field(min_length=1, max_length=250)
+    edition: str = Field(min_length=1, max_length=100)
+    locator: str = Field(min_length=1, max_length=200)
 
 
 def exact(value):
@@ -195,6 +212,38 @@ def create_app(database_path=None, *, allowed_hosts=("localhost", "127.0.0.1", "
     def comparison(project: int, a: int, b: int):
         with workspace() as w:
             return exact(w.compare(project, a, b))
+
+    @app.get("/api/rules")
+    def rules():
+        return list_rules()
+
+    @app.post("/api/rules/{code}/{version}/evaluate")
+    def evaluate_rule(code: str, version: str, data: RuleInput):
+        return evaluate(code, version, data.inputs)
+
+    @app.get("/api/projects/{project}/references")
+    def references(project: int):
+        with workspace() as w:
+            project_exists(w, project)
+            return w.references(project)
+
+    @app.post("/api/projects/{project}/references", status_code=201)
+    def add_reference(project: int, data: ReferenceInput):
+        with workspace() as w:
+            project_exists(w, project)
+            return {"id": w.add_reference(project, **data.model_dump())}
+
+    @app.get("/api/projects/{project}/calculations")
+    def calculations(project: int):
+        with workspace() as w:
+            project_exists(w, project)
+            return w.calculations(project)
+
+    @app.post("/api/projects/{project}/calculations", status_code=201)
+    def record_calculation(project: int, data: CalculationInput):
+        with workspace() as w:
+            project_exists(w, project)
+            return w.record_calculation(project, **data.model_dump())
 
     @app.post("/api/calculations/rebar-balance")
     def rebar(data: RebarInput):
