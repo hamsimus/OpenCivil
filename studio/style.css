@@ -6,3 +6,13 @@
 #pricing.dirty #analysis-result{color:#895010}
 #pricing .table-wrap{max-height:24rem;overflow:auto}
 #pricing thead{position:sticky;top:0;background:#eef4f7}
+#batch{border:1px solid #cedbe1;border-radius:12px;max-width:90vw}
+#batch::backdrop{background:#132a3e88}
+#batch textarea{display:block;width:100%;font:inherit}
+#batch-preview{max-height:32vh;overflow:auto}
+#first-row,#last-row{width:7rem}
+#register-body input{width:100%;min-width:8rem}
+#register-body td:last-child{white-space:nowrap}
+#register-summary{font-variant-numeric:tabular-nums;color:#20576a;font-weight:600}
+#registers .table-wrap{max-height:55vh;overflow:auto}
+#register-head{position:sticky;top:0;background:#eef4f7;z-index:1}

@@ -1,13 +1,14 @@
 # Development changelog
 
-## Unreleased
-- PR #1: core quantity and haulage calculations and cross-platform tests.
-- PR #3: SQLite project workspace, versioned prices and comparison services.
-- PR #4: local FastAPI service and integration tests.
-- PR #5: editable Studio screens and browser acceptance workflow.
-- PR #6: versioned calculation registry, local reference metadata and calculation snapshots.
-- PR #7: generic resource-based unit price analysis arithmetic and local API.
+## Unreleased — alpha candidate
 
-All listed changes were merged after successful PR workflow results. This is not a published stable version or independently certified engineering product. PR #2, the earlier desktop preview, remains open with merge conflicts; do not merge blindly. Verify the latest repository state at the start of each session.
+- #1: core quantity and haulage calculators and cross-platform tests.
+- #3–#4: SQLite project workspace, versioned prices, estimates and local FastAPI service.
+- #5–#6: editable Turkish Studio, browser tests, versioned calculation registry and reference metadata.
+- #7–#9: generic resource-based analysis, persisted revisions, proposed prices and estimate comparisons; development documentation.
+- #10: coefficient preview, draft undo/redo, explicit proposal confirmation, TSV comparison exports, optional local spreadsheet conversion and backup/restore.
+- #11: schema v4 project registers, optimistic revision checks, independent audit events, search, pagination and selected totals.
+- Pending desktop integration: standalone four-calculator PySide6 interface and desktop smoke tests.
+- Added an opt-in synthetic road-project generator and regression tests for scenario totals and no-overwrite behavior.
 
-Next: integrate resource catalog, persisted analysis revisions and the analysis grid.
+This is a development preview, not a stable release. Schema migrations are forward-only; take a backup before opening an existing workspace. No professional certification or production security is implied.
