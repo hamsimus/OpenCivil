@@ -1,4 +1,4 @@
-# OpenCivil
+# OpenCivil v0.2.0-alpha
 
 [Türkçe başlangıç rehberi](README.tr.md)
 

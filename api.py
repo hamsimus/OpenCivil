@@ -125,7 +125,7 @@ def create_app(database_path=None, *, allowed_hosts=("localhost", "127.0.0.1", "
         w.close()
         yield
 
-    app = FastAPI(title="OpenCivil Local Workspace", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="OpenCivil Local Workspace", version="0.2.0-alpha", lifespan=lifespan)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(allowed_hosts))
 
     @app.middleware("http")
