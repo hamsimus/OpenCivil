@@ -1,9 +1,9 @@
 # Development roadmap
 
-## Alpha candidate
+## v0.2.0-alpha
 
 - Integrated resource catalog, versioned analyses, proposed prices, editable Studio, comparison exports and schema v4 project registers are implemented in development.
-- Reconcile desktop preview with current main; verify exact-head CI, review privacy boundaries and migrations, and publish a pre-release only after the integrated checks pass.
+- The desktop preview is integrated. Validate packaging on clean Windows installations before distributing an installer.
 - Use the synthetic demo to document repeatable onboarding and validate the comparison workflow.
 
 ## Subsequent milestones

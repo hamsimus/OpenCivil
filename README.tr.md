@@ -1,4 +1,4 @@
-# OpenCivil — Türkçe başlangıç rehberi
+# OpenCivil v0.2.0-alpha — Türkçe başlangıç rehberi
 
 Karayolu ve altyapı projelerine yönelik açık kaynaklı, çevrimdışı öncelikli mühendislik ve proje kontrol aracı.
 

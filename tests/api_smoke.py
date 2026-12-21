@@ -22,6 +22,9 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(r.status_code, 201, r.text)
         return r.json()["id"]
 
+    def test_openapi_version(self):
+        self.assertEqual(self.client.get("/openapi.json").json()["info"]["version"], "0.2.0-alpha")
+
     def test_register_api(self):
         project = self.post_id("/api/projects", {"name": "Demo"})
         url = f"/api/projects/{project}/registers/profile"
