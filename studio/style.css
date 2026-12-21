@@ -16,3 +16,18 @@
 #register-summary{font-variant-numeric:tabular-nums;color:#20576a;font-weight:600}
 #registers .table-wrap{max-height:55vh;overflow:auto}
 #register-head{position:sticky;top:0;background:#eef4f7;z-index:1}
+#scenario-totals:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+#scenario-totals div{background:#edf4f7;border-radius:8px;padding:16px;color:#486577;font-size:13px}
+#scenario-totals div:last-child{background:#145d65;color:white}
+#scenario-totals strong{display:block;font-size:clamp(17px,1.6vw,24px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.project-panel label,.project-panel form,.sidebar{min-width:0;max-width:100%}
+@media(max-width:700px){
+  body{grid-template-columns:minmax(0,1fr)}
+  header{align-items:start;flex-direction:column;gap:4px}
+  .panel{padding:12px}
+  .project-panel>label,.project-panel form{width:100%}
+  .project-panel form label{flex:1 1 125px}
+  #scenario-totals:not([hidden]){grid-template-columns:1fr;gap:6px}
+  #scenario-totals div{padding:10px}
+  .total{flex-wrap:wrap}
+}

@@ -9,7 +9,7 @@ python -m pip install -r requirements-api.txt
 python api.py
 ```
 
-Open http://127.0.0.1:8765/ for Studio, or http://127.0.0.1:8765/docs for the generated API documentation. The server binds to loopback. Its default database is in the user's home directory, outside the source tree. OPENCIVIL_DB can specify another local path. Keep databases and backups private. The API does not integrate with OpenAI services or send project records to external services.
+Open http://127.0.0.1:8765/ for Studio, or http://127.0.0.1:8765/openapi.json for the local API schema. Interactive documentation is disabled to avoid third-party scripts. The server binds to loopback. Its default database is in the user's home directory, outside the source tree. OPENCIVIL_DB can specify another local path. Keep databases and backups private. The API does not integrate with OpenAI services or send project records to external services.
 
 ## Capabilities
 

@@ -21,11 +21,11 @@
     <button data-page="pricing">05 · Rayiç ve analiz</button>
     <button data-page="registers">06 · Proje altlıkları</button>
   </nav>
-  <div class="sidebar-footer">LOCAL WORKSPACE<br>Geliştirme önizlemesi · GPL-3.0</div>
+  <div class="sidebar-footer">v0.2.1-alpha<br>Geliştirme önizlemesi · GPL-3.0</div>
 </aside>
 <main>
-  <header><div><div class="eyebrow">PROJECT CONTROLS / WORKSPACE</div><h1>Proje çalışma alanı</h1></div><span class="badge">YEREL VERİ TABANI</span></header>
-  <div class="notice">Geliştirme önizlemesi — yalnızca temsili kayıtlarla deneyin. Henüz onaylı hakediş, YBF analizi veya doğrulanmış fire defteri değildir.</div>
+  <header><div><div class="eyebrow">OPENCIVIL · PROJE KONTROL</div><h1>Proje çalışma alanı</h1></div><span class="badge">YEREL VERİ TABANI</span></header>
+  <div class="notice">Geliştirme önizlemesi · Yalnızca örnek veriler kullanın. Sonuçlar mühendislik ve sözleşme onayı gerektirir.</div>
   <section class="panel project-panel">
     <label>Aktif proje<select id="project"></select></label>
     <form id="project-form"><label>Yeni proje adı<input name="name" required maxlength="250" placeholder="Örnek altyapı projesi"></label><label>Para birimi<input name="currency" value="TRY" pattern="[A-Z]{3}" maxlength="3" required></label><button class="primary">Proje oluştur</button></form>
@@ -119,8 +119,13 @@
   <section id="comparison" class="page" hidden>
     <div class="page-heading"><div><h2>Mukayeseli keşif</h2><p>İki kayıtlı keşfi karşılaştır. Fark = A − B.</p></div></div>
     <section class="panel"><form id="compare-form" class="form-row"><label>Keşif A<select id="compare-a" required></select></label><label>Keşif B<select id="compare-b" required></select></label><button class="primary">Karşılaştır</button></form>
+      <div id="scenario-totals" aria-live="polite" hidden>
+        <div>Keşif A<strong id="total-a"></strong></div>
+        <div>Keşif B<strong id="total-b"></strong></div>
+        <div>Toplam fark · A − B<strong id="comparison-total"></strong></div>
+      </div>
       <div class="table-wrap"><table><thead><tr><th>Poz</th><th>Birim</th><th>A miktar</th><th>A fiyat</th><th>A tutar</th><th>B miktar</th><th>B fiyat</th><th>B tutar</th><th>Miktar A−B</th><th>Fark A−B</th></tr></thead><tbody id="comparison-rows"></tbody></table></div>
-      <button id="report" disabled>Karşılaştırmayı indir (TSV)</button><div class="total"><span id="scenario-totals"></span> Toplam fark <strong id="comparison-total">—</strong></div><p class="hint">—: keşifte kayıt bulunmuyor; açıkça girilmiş sıfırdan farklıdır.</p>
+      <button id="report" disabled>Karşılaştırmayı indir (TSV)</button><p class="hint">—: keşifte kayıt bulunmuyor; açıkça girilmiş sıfırdan farklıdır.</p>
     </section>
   </section>
   <section id="rebar" class="page" hidden>

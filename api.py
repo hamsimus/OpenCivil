@@ -125,7 +125,8 @@ def create_app(database_path=None, *, allowed_hosts=("localhost", "127.0.0.1", "
         w.close()
         yield
 
-    app = FastAPI(title="OpenCivil Local Workspace", version="0.2.0-alpha", lifespan=lifespan)
+    app = FastAPI(title="OpenCivil Local Workspace", version="0.2.1-alpha", lifespan=lifespan,
+                  docs_url=None, redoc_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(allowed_hosts))
 
     @app.middleware("http")
@@ -261,6 +262,13 @@ def create_app(database_path=None, *, allowed_hosts=("localhost", "127.0.0.1", "
         with workspace() as w:
             w.update_item(project, item, data.description)
             return {"id": item}
+
+    @app.get("/api/projects/{project}/price-options")
+    def price_options(project: int):
+        with workspace() as w:
+            project_exists(w, project)
+            return query(w, """SELECT item_id,id,kind,version,amount FROM price_versions
+                               WHERE project_id=? ORDER BY item_id,kind,version DESC""", (project,))
 
     @app.get("/api/projects/{project}/items/{item}/prices")
     def prices(project: int, item: int):
