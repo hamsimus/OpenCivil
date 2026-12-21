@@ -1,12 +1,10 @@
 # Development roadmap
 
-## Immediate milestone: integrated unit price workspace
-1. Audit current main and open PRs; verify exact-head CI.
-2. Add project-scoped resource catalog and immutable resource price versions; migration and isolation tests.
-3. Add editable resource-analysis rows, explicit coefficient/unit/rate/source, configurable markup, calculation trace, saved analysis revisions.
-4. Add controlled creation of a proposed work-item price version from a saved analysis; preserve prior estimate versions.
-5. Extend same-origin Studio with searchable catalog and analysis grid, row add/remove/duplicate, validation, unsaved-edit protection; add browser tests using synthetic data.
-6. Add bulk paste/import preview only after validation and transaction semantics are clear.
+## Alpha candidate
+
+- Integrated resource catalog, versioned analyses, proposed prices, editable Studio, comparison exports and schema v4 project registers are implemented in development.
+- Reconcile desktop preview with current main; verify exact-head CI, review privacy boundaries and migrations, and publish a pre-release only after the integrated checks pass.
+- Use the synthetic demo to document repeatable onboarding and validate the comparison workflow.
 
 ## Subsequent milestones
 - Comparative estimates: robust scenario editing, differences and traceable exports.

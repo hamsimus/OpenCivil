@@ -13,12 +13,12 @@ This is the first offline data layer, not yet a complete end-user platform.
 - A mass reconciliation helper for reinforcement. Residual is not automatically certified scrap.
 - Monetary inputs are stored as decimal text; line totals rounded half up to two places for the initial generic model. No automatic statutory price determination.
 
-## Planned modules
+## Implemented and planned modules
 
-1. Editable grid with row add/edit, paste, validation and project selection.
-2. Excel import mapping, preview and error report. Preserve original files and distinguish blank from explicit zero.
-3. New unit price analysis: resource inputs, coefficients, prices, sources, approved price and version history.
-4. Comparative estimates with selectable scenarios, price snapshots, change report and export.
+1. Editable Studio grids, project selection, row edits and coefficient paste preview are implemented.
+2. Optional local spreadsheet conversion and TSV output are implemented. General Excel import mapping and validation reports remain planned.
+3. Resource inputs, coefficients, rates, sources, saved analysis revisions and proposed price transfer are implemented; formal approval remains planned.
+4. Comparative estimates with selectable scenarios, pinned price versions and TSV export are implemented. Schema v4 adds independent register templates with revision checks.
 5. Rebar ledger per diameter/grade and period: receipts, installed mass, usable offcuts, verified scrap, stock and transfers. Cutting-pattern optimization is a separate planned feature.
 6. Approval workflow and immutable issued reports. Contract-specific formulas require independent review.
 
@@ -32,4 +32,4 @@ No operational workbook, actual supplier data, invoice data, credentials or cont
 python -m unittest discover -s tests -v
 ```
 
-The existing CLI remains available. The workspace has no graphical data entry, Excel import or statutory pricing engine yet. Calculation rules and rounding policies must be validated against the applicable contract before use.
+The existing CLI remains available. Studio provides graphical data entry. Direct workbook import and a statutory pricing engine are not implemented. Calculation rules and rounding policies must be validated against the applicable contract before use.
