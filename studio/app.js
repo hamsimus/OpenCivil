@@ -53,11 +53,15 @@ function cents(s) {
   const n=BigInt(m[2])*100n+BigInt((m[3]||"").padEnd(2,"0"));
   return m[1]?-n:n;
 }
+function displayDecimal(value){
+  const [integer,fraction]=String(value).split(".");
+  return BigInt(integer).toLocaleString("tr-TR")+(fraction ? ","+fraction : "");
+}
 function amount(n) {
-  const a=n<0n?-n:n;return (n<0n?"−":"")+(a/100n).toString()+"."+String(a%100n).padStart(2,"0")+" "+state.currency;
+  const a=n<0n?-n:n;return (n<0n?"−":"")+(a/100n).toLocaleString("tr-TR")+","+String(a%100n).padStart(2,"0")+" "+state.currency;
 }
 function sum(rows,key){return rows.reduce((n,r)=>n+cents(r[key]),0n);}
-function clearComparison(){$("report").disabled=true;$("report").onclick=null;$("scenario-totals").textContent="";$("comparison-rows").replaceChildren();$("comparison-total").textContent="—";}
+function clearComparison(){$("report").disabled=true;$("report").onclick=null;$("scenario-totals").hidden=true;$("comparison-rows").replaceChildren();$("comparison-total").textContent="—";}
 async function loadProjects(preferred=state.project){
   const projects=await request("/api/projects");
   options($("project"),projects.map(p=>({id:p.id,label:p.name+" · "+p.currency})),preferred,"Proje seçiniz");
@@ -66,7 +70,7 @@ async function loadProjects(preferred=state.project){
   await loadWorkspace();
 }
 async function loadWorkspace(){
-  $("workspace").hidden=!state.project;
+  $("workspace").hidden=true;
   clearComparison();$("rebar-result").textContent="";
   if(!state.project){status("Başlamak için yerel bir proje oluşturun.");return;}
   const [items,estimates]=await Promise.all([request(base()+"/items"),request(base()+"/estimates")]);
@@ -80,6 +84,7 @@ async function loadWorkspace(){
   if(!$("estimate-select").value&&estimates.length)$("estimate-select").value=String(estimates[0].id);
   state.estimate=$("estimate-select").value;
   await loadRegisters();await loadPricing();await loadPrices();await loadEstimate();
+  $("workspace").hidden=false;
   status("Proje hazır · veriler yerel SQLite çalışma alanından okunuyor.");
 }
 function renderItems(){
@@ -100,7 +105,7 @@ async function loadPrices(){
   const body=$("price-rows");body.replaceChildren();
   const id=$("price-item").value;if(!id)return;
   for(const p of await request(base()+"/items/"+id+"/prices")){
-    const tr=row(body);cell(tr,kinds[p.kind]||p.kind);cell(tr,p.version);cell(tr,p.amount+" "+state.currency,"money");cell(tr,p.source);
+    const tr=row(body);cell(tr,kinds[p.kind]||p.kind);cell(tr,p.version);cell(tr,displayDecimal(p.amount)+" "+state.currency,"money");cell(tr,p.source);
   }
 }
 async function updateTotal(){
@@ -111,20 +116,22 @@ async function loadEstimate(){
   const body=$("estimate-rows");body.replaceChildren();$("estimate-total").textContent="—";
   if(!state.estimate)return;
   const existing=await updateTotal();const mapped=new Map(existing.map(r=>[r.id,r]));
-  const prices=await Promise.all(state.items.map(i=>request(base()+"/items/"+i.id+"/prices")));
+  const byItem=new Map(state.items.map(item=>[item.id,[]]));
+  for(const p of await request(base()+"/price-options"))byItem.get(p.item_id)?.push(p);
+  const prices=state.items.map(item=>byItem.get(item.id));
   for(let n=0;n<state.items.length;n++){
     const i=state.items[n], saved=mapped.get(i.id),tr=row(body);
     cell(tr,i.code);cell(tr,i.description);cell(tr,i.unit);
     const sel=document.createElement("select");sel.setAttribute("aria-label",i.code+" fiyat versiyonu");
-    options(sel,prices[n].map(p=>({id:p.id,label:(kinds[p.kind]||p.kind)+" v"+p.version+" · "+p.amount})),saved?.price_id,"Fiyat seç");
+    options(sel,prices[n].map(p=>({id:p.id,label:(kinds[p.kind]||p.kind)+" v"+p.version+" · "+displayDecimal(p.amount)})),saved?.price_id,"Fiyat seç");
     const qty=input(saved?.quantity??"",i.code+" miktar");qty.inputMode="decimal";
     for(const el of [sel,qty])el.addEventListener("input",()=>changed(tr));
-    cell(tr,sel);cell(tr,qty);const total=cell(tr,saved?.total??"—","money");
+    cell(tr,sel);cell(tr,qty);const total=cell(tr,saved ? amount(cents(saved.total)) : "—","money");
     const save=button("Kaydet",async()=>{
       if(!sel.value)throw Error("Önce fiyat versiyonu seçin.");
       await request(base()+"/estimates/"+state.estimate+"/lines/"+i.id,"PUT",{price_id:Number(sel.value),quantity:decimal(qty.value)});
       const rows=await updateTotal();const stored=rows.find(r=>r.id===i.id);
-      total.textContent=stored.total;qty.value=stored.quantity;tr.classList.remove("dirty");status(i.code+" keşif satırı kaydedildi.");
+      total.textContent=amount(cents(stored.total));qty.value=stored.quantity;tr.classList.remove("dirty");status(i.code+" keşif satırı kaydedildi.");
     });
     save.disabled=!prices[n].length;cell(tr,save);
   }
@@ -150,13 +157,15 @@ $("compare-form").addEventListener("submit",run(async()=>{
     const tr=row($("comparison-rows"));
     cell(tr,r.code);cell(tr,r.unit);
     for(const x of [r.a,r.b]){
-      cell(tr,x?.quantity);
-      cell(tr,x ? kinds[x.kind]+" v"+x.version+" · "+x.amount : null,"money");
-      cell(tr,x?.total,"money");
+      cell(tr,x ? displayDecimal(x.quantity) : null);
+      cell(tr,x ? kinds[x.kind]+" v"+x.version+" · "+displayDecimal(x.amount) : null,"money");
+      cell(tr,x ? amount(cents(x.total)) : null,"money");
     }
-    cell(tr,r.quantity_a_minus_b,"money");cell(tr,r.difference_a_minus_b,"money");
+    cell(tr,r.quantity_a_minus_b,"money");cell(tr,amount(cents(r.difference_a_minus_b)),"money");
   }
-  $("scenario-totals").textContent="A: "+amount(sum(data,"total_a"))+" · B: "+amount(sum(data,"total_b"))+" · ";
+  $("scenario-totals").hidden=false;
+  $("total-a").textContent=amount(sum(data,"total_a"));
+  $("total-b").textContent=amount(sum(data,"total_b"));
   $("comparison-total").textContent=amount(sum(data,"difference_a_minus_b"));
   $("report").disabled=!data.length;
   $("report").onclick=()=>downloadComparison(a,b,data);

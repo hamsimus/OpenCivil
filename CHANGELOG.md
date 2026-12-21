@@ -1,5 +1,12 @@
 # Development changelog
 
+## v0.2.1-alpha candidate
+
+- Load estimate price choices in one project-scoped request and hide stale project controls while switching.
+- Show Turkish estimate totals and a responsive comparison summary. Keep exported decimals machine-readable.
+- Disable CDN-backed documentation views on the local API. The schema remains available at /openapi.json.
+- Retain schema v4 and the development-only scope. No new engineering rules.
+
 ## v0.2.0-alpha
 
 - #1: core quantity and haulage calculators and cross-platform tests.

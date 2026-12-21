@@ -22,8 +22,12 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(r.status_code, 201, r.text)
         return r.json()["id"]
 
+    def test_no_external_documentation_assets(self):
+        for path in ("/docs", "/redoc"):
+            self.assertEqual(self.client.get(path).status_code, 404)
+
     def test_openapi_version(self):
-        self.assertEqual(self.client.get("/openapi.json").json()["info"]["version"], "0.2.0-alpha")
+        self.assertEqual(self.client.get("/openapi.json").json()["info"]["version"], "0.2.1-alpha")
 
     def test_register_api(self):
         project = self.post_id("/api/projects", {"name": "Demo"})
@@ -122,6 +126,8 @@ class ApiTests(unittest.TestCase):
         b=self.post_id("/api/projects",{"name":"B"})
         i=self.post_id(f"/api/projects/{a}/items",{"code":"A","description":"Example","unit":"m"})
         price=self.post_id(f"/api/projects/{a}/items/{i}/prices",{"kind":"contract","amount":"1","source":"Synthetic"})
+        self.assertEqual(self.client.get(f"/api/projects/{b}/price-options").json(), [])
+        self.assertEqual(self.client.get(f"/api/projects/{a}/price-options").json()[0]["id"], price)
         est=self.post_id(f"/api/projects/{b}/estimates",{"name":"Baseline"})
         r=self.client.put(f"/api/projects/{a}/estimates/{est}/lines/{i}",json={"price_id":price,"quantity":"1"})
         self.assertEqual(r.status_code,409)
