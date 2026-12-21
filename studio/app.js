@@ -79,7 +79,7 @@ async function loadWorkspace(){
   for(const id of ["estimate-select","compare-a","compare-b"])options($(id),estOptions,$(id).value);
   if(!$("estimate-select").value&&estimates.length)$("estimate-select").value=String(estimates[0].id);
   state.estimate=$("estimate-select").value;
-  await loadPricing();await loadPrices();await loadEstimate();
+  await loadRegisters();await loadPricing();await loadPrices();await loadEstimate();
   status("Proje hazır · veriler yerel SQLite çalışma alanından okunuyor.");
 }
 function renderItems(){
@@ -164,6 +164,7 @@ $("compare-form").addEventListener("submit",run(async()=>{
 }));
 for(const id of ["compare-a","compare-b"])$(id).addEventListener("change",clearComparison);
 $("rebar-form").addEventListener("submit",run(async e=>{$("rebar-result").textContent="";const data=formData(e.target);for(const k in data)data[k]=decimal(data[k]);const r=await request("/api/calculations/rebar-balance","POST",data);$("rebar-result").textContent=["Mevcut: "+r.available_kg+" kg","Tüketilen: "+r.consumed_kg+" kg","Açıklanamayan fark: "+r.residual_kg+" kg","Fark oranı: "+(r.residual_pct??"Hesaplanamaz")+(r.residual_pct===null?"":" %"),r.needs_reconciliation?"Uyarı: kütle dengesi kontrol edilmeli.":"Farkın nedenini ayrıca doğrulayın."].join("\n");status("Kütle dengesi hesaplandı (kayıt oluşturulmadı).");}));
+initRegisters();
 initPricing();
 run(async()=>{await request("/api/health");await loadProjects();})();
 

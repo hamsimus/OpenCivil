@@ -73,4 +73,12 @@ See [calculation registry and publication policy](docs/calculation-registry.md) 
 
 See the [schema v3 workflow and audit](docs/pricing-workspace.md) before opening an existing workspace. Use a disposable copy with synthetic data. Opening the database upgrades it automatically.
 
-See [local tools](docs/local-tools.md) for draft editing, private spreadsheet conversion and schema v3 recovery.
+See [local tools](docs/local-tools.md) for draft editing, private spreadsheet conversion and schema v3 and v4 recovery.
+
+## Project registers (schema v4)
+
+Back up a trusted synthetic workspace outside the repository before opening it. Schema v4 adds project registers and cannot be opened by older releases. Restore the previous backup to a new path to roll back.
+
+In Studio, select a project and **06 · Proje altlıkları**, then choose a group and register. The 39 independent templates cover planning, costs, site operations, alignment, structures and groundworks. Each row needs its first field. Decimal fields are nonnegative. Save each row individually. Search scans all current rows and pages show 50 matches at a time. Selected additive columns show unfiltered sums across all entries. Avoid duplicate periods and overlapping revisions. No engineering formulas, payment certification or automatic posting to estimates are performed.
+
+GET /api/registers describes fields. GET and POST /api/projects/{project}/registers/{key} read and save ordered string arrays in the values field. To edit, include entry ID and current revision. Stale edits fail without overwriting a newer row. Audit events store each saved version locally. Preserve existing template keys and column positions across upgrades or provide a data migration. No document upload or workbook synchronization is involved.

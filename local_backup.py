@@ -11,8 +11,8 @@ def copy_workspace(source, target):
     if target.resolve().is_relative_to(Path(__file__).resolve().parent):
         raise ValueError("Choose a destination outside the source tree")
     with closing(sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)) as db:
-        if db.execute("PRAGMA user_version").fetchone()[0] != 3:
-            raise ValueError("Expected schema v3")
+        if db.execute("PRAGMA user_version").fetchone()[0] not in (3, 4):
+            raise ValueError("Expected schema v3 or v4")
         db.execute("SELECT snapshot FROM analyses LIMIT 0")
         db.execute("SELECT currency FROM projects LIMIT 0")
         target.touch(mode=0o600, exist_ok=False)

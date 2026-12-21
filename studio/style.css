@@ -11,3 +11,8 @@
 #batch textarea{display:block;width:100%;font:inherit}
 #batch-preview{max-height:32vh;overflow:auto}
 #first-row,#last-row{width:7rem}
+#register-body input{width:100%;min-width:8rem}
+#register-body td:last-child{white-space:nowrap}
+#register-summary{font-variant-numeric:tabular-nums;color:#20576a;font-weight:600}
+#registers .table-wrap{max-height:55vh;overflow:auto}
+#register-head{position:sticky;top:0;background:#eef4f7;z-index:1}

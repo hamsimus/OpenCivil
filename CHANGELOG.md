@@ -11,3 +11,5 @@
 All listed changes were merged after successful PR workflow results. This is not a published stable version or independently certified engineering product. PR #2 has a separate desktop test job after conflict resolution. Verify the latest repository state at the start of each session.
 
 PR #9 integrated the resource catalog and persisted analysis revisions. The next changes add coefficient preview, draft history, comparison reports, offline spreadsheet conversion and workspace recovery.
+
+- Added schema v4 project registers with draft protection, optimistic revision checks, selected decimal totals and paginated search.

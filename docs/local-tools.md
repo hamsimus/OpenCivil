@@ -20,7 +20,7 @@ python -m unittest discover -s tests -p sheet_smoke.py
 
 ## Workspace recovery
 
-Stop Studio first. Use a private directory with restricted permissions. Backups contain the complete unencrypted database. Use only trusted schema v3 sources. Both commands use the SQLite backup API and verify integrity and foreign keys. Neither overwrites a destination. Check the restored project in a separate session before switching workspaces.
+Stop Studio first. Use a private directory with restricted permissions. Backups contain the complete unencrypted database. Use only trusted schema v3 or v4 sources. Both commands use the SQLite backup API and verify integrity and foreign keys. Neither overwrites a destination. Check the restored project in a separate session before switching workspaces.
 
 ```sh
 python local_backup.py backup ../demo.sqlite ../copy.sqlite
