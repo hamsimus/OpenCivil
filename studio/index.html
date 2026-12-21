@@ -64,7 +64,23 @@
       <div class="form-row"><label>Poz<select id="output"></select></label><label>Kayıtlı analiz<select id="revision"></select></label>
       <label>İlave (%)<input id="markup" inputmode="decimal"></label></div>
       <p class="hint">Kütüphaneden satır ekleyin. Katsayı = kaynak miktarı / poz birimi. Enter ile alt hücreye geçin.</p>
-      <div class="table-wrap"><table><thead><tr><th>Rayiç</th><th>Birim</th><th>Kaynak</th><th>Fiyat</th><th>Katsayı</th><th>Tutar</th><th>İşlem</th></tr></thead><tbody id="analysis-lines"></tbody></table></div>
+      <div class="form-row">
+        <label>İlk satır<input type="number" id="first-row" min="1" value="1"></label>
+        <label>Son satır<input type="number" id="last-row" min="1" value="1"></label>
+        <button id="batch-open">Katsayıları yapıştır</button>
+        <button id="batch-undo" disabled>Geri al</button>
+        <button id="batch-redo" disabled>Yinele</button>
+      </div>
+      <dialog id="batch">
+        <h3>Katsayı aralığı</h3>
+        <label>Tek sütun yapıştırın veya aralığı tek değerle doldurun
+          <textarea id="batch-input" rows="5" maxlength="21000"></textarea>
+        </label>
+        <pre id="batch-preview" aria-live="polite"></pre>
+        <button id="batch-apply" disabled>Önizlemeyi uygula</button>
+        <button id="batch-cancel">Vazgeç</button>
+      </dialog>
+      <div class="table-wrap"><table><thead><tr><th>Sıra</th><th>Rayiç</th><th>Birim</th><th>Kaynak</th><th>Fiyat</th><th>Katsayı</th><th>Tutar</th><th>İşlem</th></tr></thead><tbody id="analysis-lines"></tbody></table></div>
       <div class="total" id="analysis-result" aria-live="polite"></div>
       <button id="save-analysis" class="primary">Hesapla ve revizyon kaydet</button>
       <button id="propose" disabled>Öneri fiyatı oluştur</button>
@@ -85,7 +101,7 @@
     <div class="page-heading"><div><h2>Mukayeseli keşif</h2><p>İki kayıtlı keşfi karşılaştır. Fark = A − B.</p></div></div>
     <section class="panel"><form id="compare-form" class="form-row"><label>Keşif A<select id="compare-a" required></select></label><label>Keşif B<select id="compare-b" required></select></label><button class="primary">Karşılaştır</button></form>
       <div class="table-wrap"><table><thead><tr><th>Poz</th><th>Birim</th><th>A miktar</th><th>A fiyat</th><th>A tutar</th><th>B miktar</th><th>B fiyat</th><th>B tutar</th><th>Miktar A−B</th><th>Fark A−B</th></tr></thead><tbody id="comparison-rows"></tbody></table></div>
-      <div class="total"><span id="scenario-totals"></span> Toplam fark <strong id="comparison-total">—</strong></div><p class="hint">—: keşifte kayıt bulunmuyor; açıkça girilmiş sıfırdan farklıdır.</p>
+      <button id="report" disabled>Karşılaştırmayı indir (TSV)</button><div class="total"><span id="scenario-totals"></span> Toplam fark <strong id="comparison-total">—</strong></div><p class="hint">—: keşifte kayıt bulunmuyor; açıkça girilmiş sıfırdan farklıdır.</p>
     </section>
   </section>
   <section id="rebar" class="page" hidden>

@@ -72,3 +72,5 @@ See [calculation registry and publication policy](docs/calculation-registry.md) 
 ## Resource pricing and comparison (development preview)
 
 See the [schema v3 workflow and audit](docs/pricing-workspace.md) before opening an existing workspace. Use a disposable copy with synthetic data. Opening the database upgrades it automatically.
+
+See [local tools](docs/local-tools.md) for draft editing, private spreadsheet conversion and schema v3 recovery.

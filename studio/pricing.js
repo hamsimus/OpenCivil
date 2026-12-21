@@ -16,6 +16,7 @@ function enableGrid(body) {
 }
 
 function editedAnalysis(){
+  recordEdit();
   $("pricing").classList.add("dirty");
   $("propose").disabled=true;
   $("analysis-result").textContent="Kaydedilmemiş değişiklikler";
@@ -25,6 +26,7 @@ function editedAnalysis(){
 
 function appendResource(r, coefficient="", total=null){
   const tr=row($("analysis-lines"));
+  cell(tr,tr.rowIndex);
   tr.dataset.rate=r.rate_id ?? r.id;
   cell(tr,r.code+" v"+(r.rate_version ?? r.version)+" · "+r.description);
   cell(tr,r.unit);cell(tr,r.source);cell(tr,r.rate,"money");
@@ -66,6 +68,7 @@ function showRevision(){
     "Doğrudan "+s.direct_cost+" + ilave "+s.markup_amount+" → Öneri "+s.proposed_unit_price+
     " "+s.output.currency+"/"+s.output.unit+(entry.price_id?" · Fiyat #"+entry.price_id:"") : "";
   for(const line of s?.lines ?? [])appendResource(line,line.coefficient,line.amount);
+  resetHistory();
 }
 
 function analysisPath(item){return base()+"/items/"+item+"/analyses";}
@@ -87,6 +90,7 @@ async function loadPricing(){
 }
 
 function initPricing(){
+  initBatch();
   for(const id of ["item-rows","estimate-rows","analysis-lines"])enableGrid($(id));
   $("markup").addEventListener("input",editedAnalysis);
   $("rate-search").addEventListener("input",renderRates);
@@ -121,10 +125,94 @@ function initPricing(){
   $("propose").addEventListener("click",run(async()=>{
     if(document.querySelector("#estimate-rows .dirty"))throw Error("Önce keşif düzenlemelerini kaydedin.");
     const id=pricingState.revision;
+    const revision=pricingState.revisions.find(r=>String(r.id)===id);
+    const s=revision.snapshot;
+    if(!window.confirm(s.output.code+" · R"+revision.revision+" · "+s.proposed_unit_price+
+      " "+s.output.currency+"/"+s.output.unit+"\nKaynak ve katsayıları kontrol ettiniz mi? Öneri oluşturulsun mu?"))return;
     await request(base()+"/analyses/"+id+"/proposal","POST",{});
     await loadRevisions(pricingState.item,id);
     $("price-item").value=pricingState.item;
     await loadPrices();await loadEstimate();
     status("Öneri oluşturuldu. Keşifte kullanmak için fiyat sürümünü seçip kaydedin.");
   }));
+}
+
+// History belongs to the active draft only, never to saved revisions.
+let historyIndex=0;
+const drafts=[];
+function draft(){
+  return {markup:$("markup").value, lines:[...$("analysis-lines").rows].map((tr,i)=>{
+    tr.cells[0].textContent=i+1;
+    return [Number(tr.dataset.rate),tr.querySelector("input").value];
+  })};
+}
+function updateHistory(){
+  $("batch-undo").disabled=historyIndex===0;
+  $("batch-redo").disabled=historyIndex===drafts.length-1;
+}
+function resetHistory(){
+  drafts.splice(0,drafts.length,draft());
+  historyIndex=0;
+  updateHistory();
+}
+function recordEdit(){
+  const current=draft();
+  if(JSON.stringify(current)===JSON.stringify(drafts[historyIndex]))return;
+  drafts.splice(historyIndex+1,Infinity,current);
+  if(drafts.length>51)drafts.shift();
+  historyIndex=drafts.length-1;
+  updateHistory();
+}
+function moveHistory(step){
+  const entry=drafts[historyIndex+step];
+  if(!entry)return;
+  historyIndex+=step;
+  $("markup").value=entry.markup;
+  $("analysis-lines").replaceChildren();
+  const rates=new Map(pricingState.rates.map(r=>[r.id,r]));
+  for(const [id,value] of entry.lines)appendResource(rates.get(id),value);
+  editedAnalysis();
+  updateHistory();
+}
+function initBatch(){
+  let selected=[], values=[];
+  $("batch-undo").onclick=()=>moveHistory(-1);
+  $("batch-redo").onclick=()=>moveHistory(1);
+  $("batch-open").onclick=()=>{
+    const first=$("first-row").valueAsNumber,last=$("last-row").valueAsNumber;
+    const inputs=[...$("analysis-lines").querySelectorAll("input")];
+    if(!Number.isInteger(first)||!Number.isInteger(last)||first<1||last<first||last>inputs.length||last>500){
+      status("Mevcut satırlar içinde geçerli bir aralık seçin (1–500).",true);
+      return;
+    }
+    selected=inputs.slice(first-1,last);
+    $("batch-input").value="";
+    $("batch-preview").textContent=selected.length+" satır seçildi.";
+    $("batch-apply").disabled=true;
+    $("batch").showModal();
+  };
+  $("batch-cancel").onclick=()=>$("batch").close();
+  $("batch-input").oninput=()=>{
+    $("batch-apply").disabled=true;
+    try{
+      const lines=$("batch-input").value.replace(/\n$/,"").split("\n");
+      if(lines.length!==1 && lines.length!==selected.length)throw Error("Satır sayısı seçimle uyuşmuyor.");
+      values=selected.map((_,i)=>{
+        const raw=lines.length===1 ? lines[0] : lines[i];
+        if(raw.includes("\t") || raw.length>40)throw Error("Tek sütun ve en fazla 40 karakter girin.");
+        const value=decimal(raw);
+        const [whole,fraction=""]=value.split(".");
+        if(BigInt(whole+fraction.padEnd(9,"0"))>10n**24n)throw Error("Katsayı sınırı aşıldı.");
+        return value;
+      });
+      $("batch-preview").textContent=selected.map((el,i)=>
+        el.closest("tr").rowIndex+" · "+el.getAttribute("aria-label")+"  "+(el.value||"—")+" → "+values[i]).join("\n");
+      $("batch-apply").disabled=false;
+    }catch(error){$("batch-preview").textContent=error.message;}
+  };
+  $("batch-apply").onclick=()=>{
+    selected.forEach((el,i)=>el.value=values[i]);
+    editedAnalysis();
+    $("batch").close();
+  };
 }

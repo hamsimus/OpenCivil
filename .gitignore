@@ -243,3 +243,11 @@ __marimo__/
 *.xlsm
 /private-references/
 /private-data/
+
+# Local reports, spreadsheets and private documents (including mixed case)
+*.[Tt][Ss][Vv]
+*.[Cc][Ss][Vv]
+*.[Xx][Ll][Ss]*
+*.[Pp][Dd][Ff]
+*.[Dd][Oo][Cc]*
+*.[Oo][Dd][Ss]
